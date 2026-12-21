@@ -16,6 +16,14 @@ import shutil
 def main() -> None:
     here = os.path.dirname(os.path.abspath(__file__))
     source = os.path.join(here, "snowman.jpg")
+    # Fail loudly rather than ship a broken entry: the gate wants a
+    # whole JPEG/PNG of at most 1 MiB at /output/entry.png.
+    with open(source, "rb") as fh:
+        header = fh.read(3)
+    if header != b"\xff\xd8\xff":
+        raise SystemExit("snowman.jpg is not a JPEG")
+    if os.path.getsize(source) > 1_048_576:
+        raise SystemExit("snowman.jpg exceeds the 1 MiB cap")
     os.makedirs("/output", exist_ok=True)
     shutil.copyfile(source, "/output/entry.png")
 
